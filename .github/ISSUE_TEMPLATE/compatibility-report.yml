@@ -1,25 +1,39 @@
 name: Compatibility report
-description: Report whether this module worked (or not) on your device/ROM
+description: Report whether the module works on your ROM
 labels: ["compatibility"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for testing! Reports for codenames other than `guacamoleb` are
-        especially valuable — see the device compatibility table in the README.
+        Thanks for testing. Only the OnePlus 7 (`guacamoleb`) is supported.
+        Remove private data from the logs before you post them.
   - type: input
     id: device
     attributes:
-      label: Device codename and model
-      description: "ro.product.device / ro.product.model"
-      placeholder: "e.g. guacamole / OnePlus7"
+      label: Model
+      description: "ro.product.model"
+      placeholder: "GM1901"
     validations:
       required: true
   - type: input
     id: rom
     attributes:
       label: ROM name and build
-      description: "ro.build.display.id / ro.build.fingerprint"
+      description: "ro.build.display.id"
+    validations:
+      required: true
+  - type: input
+    id: kernel
+    attributes:
+      label: Kernel
+      description: "uname -r"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of the module
+      placeholder: "1.3.0-rc1"
     validations:
       required: true
   - type: dropdown
@@ -29,7 +43,7 @@ body:
       options:
         - "Installed and the fifth profile worked correctly"
         - "Installed but the fifth profile did not behave correctly"
-        - "Installer rejected the ROM/device (compatibility check failed)"
+        - "The installer rejected the ROM"
         - "Something else went wrong (see details below)"
     validations:
       required: true
@@ -37,7 +51,7 @@ body:
     id: details
     attributes:
       label: Details
-      description: What happened, and any relevant compatibility.info / display-modes.log excerpts
+      description: What happened, and the message of the installer if it was rejected
       render: text
     validations:
       required: false

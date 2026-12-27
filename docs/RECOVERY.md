@@ -1,4 +1,6 @@
-# Installation and recovery for 1.3.0-rc1
+# Installation and recovery
+
+Written for 1.3.0-rc1. The recovery steps also apply to 1.2.0.
 
 The HAL was tested through a temporary mount, with stock restored afterward.
 The corrected RC2 was subsequently installed through KernelSU Next / Hybrid Mount

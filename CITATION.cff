@@ -11,7 +11,7 @@ url: "https://github.com/juanmacasado/OnePlus7-Wide-AMOLED-Gamut"
 license:
   - "GPL-3.0-or-later"
   - "Apache-2.0"
-abstract: "Adds Wide AMOLED Gamut as a fifth native LineageOS LiveDisplay color profile on the OnePlus 7."
+abstract: "KernelSU / Magisk module that adds the native Wide AMOLED Gamut color profile to LineageOS-based ROMs on the OnePlus 7 (guacamoleb)."
 keywords:
   - OnePlus 7
   - guacamoleb

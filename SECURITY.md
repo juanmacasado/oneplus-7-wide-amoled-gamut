@@ -1,35 +1,26 @@
 # Security policy
 
-This project replaces a `/vendor` HAL binary and writes to kernel display
-nodes on the OnePlus 7. The most relevant "security" issues here are safety
-issues: a bootloop, a bricked vendor partition, or a corrupted display state
-caused by an unexpected ROM build passing the compatibility checks it
-shouldn't have.
+The module replaces a vendor service of the OnePlus 7 (`guacamoleb`) while it is enabled. Its main risks are a phone that does not boot, or an installer that accepts a ROM it should reject.
 
-## Reporting a bootloop, brick, or a compatibility check that passed incorrectly
+## Supported versions
 
-Please open a GitHub issue rather than a private report — these are safety
-issues for other users too, and public tracking helps identify which ROM
-builds are actually affected.
+The latest stable release and the latest prerelease.
 
-Include, if you can still access them (e.g. via a data backup or before
-reflashing):
+## Boot problems and wrong compatibility checks
 
-* `/data/adb/modules/oneplus7_extended_display_modes/compatibility.info`
-* `/data/adb/modules/oneplus7_extended_display_modes/display-modes.log`
-* Your ROM's `ro.build.fingerprint` / `ro.build.display.id`
-* Whether you recovered by reflashing the stock `vendor` image, and how
+Please open a public issue, so that other users of the same ROM can see it. Include, if you can still read them:
 
-## Reporting a genuine vulnerability
+- `/data/adb/modules/oneplus7_extended_display_modes/compatibility.info`
+- `/data/adb/modules/oneplus7_extended_display_modes/display-modes.log`
+- The ROM build (`ro.build.display.id`)
+- How you recovered the phone
 
-If you believe you've found an issue with security impact beyond device
-recovery (e.g. a way the module could be used to escalate privileges or
-weaken SELinux enforcement beyond what's documented in `module/customize.sh`),
-please open a GitHub issue marked clearly as a security concern, or contact
-the maintainer listed in `AUTHORS` directly.
+[Recovery](docs/RECOVERY.md) explains how to disable the module.
 
-## Scope
+## Vulnerabilities
 
-This module only targets the OnePlus 7 family running LineageOS-derived
-Android 16/17 ROMs that pass the runtime contract, with the standard Oplus AIDL LiveDisplay stack described in
-`README.md`. Reports about unrelated devices or ROMs are out of scope.
+If you find a way to use the module to gain privileges or to weaken SELinux, do not publish the details. Open an issue that only asks for a private contact.
+
+## Out of scope
+
+Other devices, and ROMs that the installer rejects.

@@ -18,6 +18,7 @@ PAYLOAD = '277edf431056e91a8dbf69582b4dd788abe13958b9222deb21247254dcfeeb3f'
 class ModuleTests(unittest.TestCase):
     def shell(self, script, **env):
         return subprocess.run(['sh', '-c', script], text=True, capture_output=True,
+                              stdin=subprocess.DEVNULL,
                               env={**os.environ, **env}, check=False)
 
     def test_service_not_found_is_rejected(self):

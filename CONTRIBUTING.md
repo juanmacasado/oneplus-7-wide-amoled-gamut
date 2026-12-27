@@ -1,41 +1,35 @@
 # Contributing
 
-## Reporting compatibility on another device or ROM
+Only the OnePlus 7 (`guacamoleb`) is supported. Reports from other ROMs on this phone are the most useful contribution.
 
-This module is validated end-to-end only on `guacamoleb`. Reports for any
-other OnePlus 7 family codename or ROM build are the most valuable
-contribution right now — see the [device compatibility table](README.md#supported-scope).
+## Reporting a ROM
 
-To report a result (working or not), open an issue with:
+Open a [compatibility report](https://github.com/juanmacasado/OnePlus7-Wide-AMOLED-Gamut/issues/new/choose), whether it worked or not. Please include:
 
-* Whether the module installed, and whether the fifth profile appeared and worked correctly.
-* Device codename and model (`ro.product.device`, `ro.product.model`).
-* ROM name/build (`ro.build.display.id`, `ro.build.fingerprint`).
-* `/data/adb/modules/oneplus7_extended_display_modes/compatibility.info`
-* `/data/adb/modules/oneplus7_extended_display_modes/display-modes.log`
+- ROM name and build (`ro.build.display.id`), and the kernel (`uname -r`).
+- Version of the module, and whether it installed. If it did not, the message of the installer.
+- Whether the five profiles work, also after a reboot.
+- The output of the **Action** button, and `compatibility.info` from the folder of the module.
 
-## Source-level ROM integration
+Remove private data before you post a log. If the installer rejects a ROM, please report it instead of bypassing the check.
 
-If you maintain a ROM and want to integrate this at source level instead of
-via the flashable module, see `docs/INTEGRATION.md` and apply
-`patches/0001-oplus-livedisplay-add-Wide-AMOLED-Gamut-display-mode.patch` with
-`git am` to preserve original authorship.
+## Integrating it in a ROM
 
-## Code changes
+A ROM does not need the module. See [ROM integration](docs/INTEGRATION.md).
 
-Shell scripts under `module/` and `scripts/` are linted with ShellCheck in CI.
-`patches/build-five-mode-hal.py` is linted with `ruff`. Please keep both
-clean, and run `scripts/build-module.sh` locally to confirm the flashable
-module still builds before opening a pull request.
+## Changing the code
 
-## Contribution licensing
+Before you open a pull request, run the same checks as CI:
 
-New contributions to the original module, packaging tools, tests and project
-documentation are submitted under GPL-3.0-or-later unless explicitly agreed
-otherwise. Contributions to the Apache-2.0 HAL patch tooling and ROM integration
-patch retain Apache-2.0. Preserve existing copyright and SPDX notices. See
-`LICENSING.md`; previously published versions keep their original licenses.
+```sh
+shellcheck -x module/*.sh scripts/*.sh
+ruff check patches/build-five-mode-hal.py scripts/build-module.py tests/
+python3 -m unittest discover -s tests -v
+bash scripts/build-module.sh
+```
 
-For 1.3.0-rc1 portable detection, LineageOS/crDroid source review is distinguished
-from physical testing. Include `compatibility.info` and post-boot Action output;
-never bypass a rejected contract check. See `docs/PORTABLE-COMPATIBILITY.md`.
+In the documentation, keep what was tested on a phone apart from what was only reviewed in source code.
+
+## License of contributions
+
+Contributions are accepted under the license of the part they change: Apache-2.0 for `patches/`, and GPL-3.0-or-later for everything else. Keep the existing copyright and SPDX notices. See the [licensing map](LICENSING.md).

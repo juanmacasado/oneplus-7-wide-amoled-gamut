@@ -1,6 +1,6 @@
-# ROM integration guide
+# ROM integration
 
-This document describes the preferred source-level integration for ROM maintainers.
+A ROM that includes this change does not need the module. It is one line in the LiveDisplay service of LineageOS.
 
 ## Target
 
@@ -56,23 +56,25 @@ From the root of `android_hardware_oplus`:
 git am /path/to/0001-oplus-livedisplay-add-Wide-AMOLED-Gamut-display-mode.patch
 ```
 
-Alternatively, maintainers may cherry-pick the original commit when the repository containing it is available.
+## Scope
 
-## Attribution
+The patch adds the entry for every device that shares this HAL. Mode 2 and seed 3 were chosen and tested only for the panel of the OnePlus 7 (`guacamoleb`). On other panels the same numbers may mean something else, so a shared tree should add the entry only for this device.
 
-The preferred integration method is to preserve the original Git authorship.
+## Attribution and license
+
+The patch keeps the Apache-2.0 license of `android_hardware_oplus`. Please apply it with `git am`, which preserves the original authorship.
 
 ## Requirements
 
 * OnePlus 7 display stack compatible with OxygenOS 12 firmware.
 * Oplus AIDL LiveDisplay service.
 * Display Modes support enabled in `android_hardware_oplus`.
-* `/dev/oplus_display` and panel seed support.
+* `/dev/oplus_display` and support for seeds 0, 1 and 3 in the panel driver. See [Kernel support](KERNEL.md).
 * QDCM modes 0, 1, 2 and 4 available.
 
 ## Validation
 
-The implementation was originally validated on the OnePlus 7 (`guacamoleb`) with Infinity-X Android 16. Version 1.2.0 also passed a reversible runtime test of the unchanged module prebuilt on Infinity-X 4.1 / Android 17; this was not a source-built ROM or full reboot validation. See [the Android 17 audit](ANDROID17-VALIDATION.md).
+The implementation was originally validated on the OnePlus 7 (`guacamoleb`) with Infinity-X on Android 16. Version 1.2.0 also passed a reversible runtime test of the unchanged module prebuilt on Infinity-X 4.1 / Android 17; this was not a source-built ROM or full reboot validation. See [the Android 17 audit](ANDROID17-VALIDATION.md).
 
 Expected Wide AMOLED Gamut state:
 

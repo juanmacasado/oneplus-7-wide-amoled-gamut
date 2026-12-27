@@ -1,6 +1,9 @@
-# Portable Android 16/17 compatibility — 1.3.0-rc1
+# Compatibility
 
-Audited 2026-11-03. Device scope remains **OnePlus 7 / guacamoleb / GM190x**;
+What the installer of 1.3.0-rc1 checks, and where it has been tested.
+
+Audited 2026-11-03, with a device check added on 2026-12-27. Only the
+**OnePlus 7 (`guacamoleb`, models GM190x)** is supported;
 OnePlus 7 Pro, 7T and other devices are not added by this release.
 
 ## Source comparison
@@ -69,13 +72,14 @@ A custom ROM sharing a LineageOS base can still fail a legitimate check.
 
 | ROM / platform | Evidence | Current status |
 | --- | --- | --- |
-| Infinity-X 4.1 / Android 17 / GM1901 | Earlier ADB five-mode, seed, QDCM, persistence and disable tests; successful RC2 install; maintainer reports working | HAL validated on device; 1.3.0's additional getters/gates not rerun on device |
+| Infinity-X 4.1 / Android 17 / GM1901 | Earlier ADB five-mode, seed, QDCM, persistence and disable tests; successful RC2 install; maintainer reports working | HAL validated on device |
+| Infinity-X 4.3 / Android 17 / GM1901 | [Device check of 2026-12-27](#device-check-on-infinity-x-43), with a module installed before the ROM update | Module in daily use; contract checks pass on device; clean install of 1.3.0-rc1 pending |
 | LineageOS 24 / Android 17 | Oplus HAL and OnePlus 7 common source review above | Installer permits matching contract; real-device validation pending |
 | crDroid Android 17 (`17.0`) | Same Oplus sources and relevant sm8150 flags; inherited stable interface | Installer permits matching contract; real-device validation pending |
 | Other LineageOS-derived Android 17 ROMs | Same runtime contract required; no brand check | Detected compatibility only; real-device validation pending |
 | Android 16 / SDK 36 | Previous release's device scope, plus the new contract gates | No new Android 16 device test |
 
-The phone was disconnected during this change. No ROM was flashed, no new
+The phone was disconnected when 1.3.0-rc1 was prepared. No ROM was flashed, no new
 module was installed and no LineageOS/crDroid boot test was performed. This is
 therefore published as a **prerelease**, retaining 1.2.0 as the stable release.
 
@@ -84,13 +88,38 @@ malformed/custom/denied replies, frozen AIDL version/hash replies, differing
 ROM names and HAL hashes, missing/extra services, features, panel modes and
 loader failures. Mode-list fixtures are sanitized captures from the earlier
 Infinity-X audit. Version/hash fixtures encode the frozen interface format;
-those new live getter replies have not yet been captured on a device.
+the live getters were later checked on a device, as described below.
 
 The HAL bytes and profile mapping remain unchanged. There is no new C++ HAL
 build, new binary patch or expansion to other panel/device families. Long-term
 HDR/FOD/sleep behavior, recovery and actual measured gamut retain the limitations
 in `ANDROID17-VALIDATION.md`. Source review and installer acceptance do not make
 untested ROMs equivalent to physically validated ones.
+
+## Device check on Infinity-X 4.3
+
+Run on 2026-12-27 on a GM1901 with `Project_Infinity-X-4.3-guacamoleb-22.12.2026`,
+Android 17 (SDK 37), and Linux 7.3.11 from the
+[Neptune kernel for the OnePlus 7, on Infinity-X](https://github.com/juanmacasado/Neptune_kernel_sm8150_oneplus).
+The module had been installed as 1.2.0-rc2 on Infinity-X 4.1 and stayed active
+through the ROM update. Its HAL is the one distributed by every later version.
+
+The read-only functions of `module/compatibility.sh` were run on the phone:
+
+| Check | Result |
+| --- | --- |
+| SDK, page size | 37, 4096 bytes |
+| `org.lineageos.livedisplay` feature | Present |
+| LiveDisplay interfaces | Exactly the four expected |
+| AIDL version and hash, all four | 1, equal to the frozen V1 hash |
+| Profile list | Five, as expected with the module active |
+| QDCM panel modes 0, 1, 2 and 4 | Present |
+| Vendor test namespace in the linker configuration | Present |
+| Active profile after boot | 4, seed 3, `advance_native` |
+
+This covers the queries, not the installer: the stock four-profile HAL of this
+build, the linker check of the payload and a clean installation of 1.3.0-rc1
+were not exercised.
 
 ## Reporting a matching ROM
 

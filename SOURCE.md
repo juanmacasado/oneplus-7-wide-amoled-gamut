@@ -1,4 +1,4 @@
-# Source, portability and reproducibility
+# Source and provenance
 
 ## Upstream implementation
 
@@ -50,7 +50,7 @@ framework feature, panel QDCM modes and vendor-namespace relocation checks.
 The stock HAL hash is recorded for diagnostics. The bundled payload hash stays
 fixed and mandatory. Unknown binaries are never patched in place.
 
-LineageOS 24 and crDroid Android 17 have matching reviewed Oplus HAL sources and
+LineageOS 24 and crDroid for Android 17 have matching reviewed Oplus HAL sources and
 relevant OnePlus 7 flags. These source findings support conditional installer
 compatibility, not a claim that those ROMs have been physically tested. Pinned
 sources and the evidence matrix are in `docs/PORTABLE-COMPATIBILITY.md`.

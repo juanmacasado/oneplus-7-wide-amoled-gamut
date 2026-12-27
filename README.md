@@ -1,118 +1,123 @@
-# OnePlus 7 Wide AMOLED Gamut — LineageOS / crDroid / Infinity-X
+# OnePlus 7 Wide AMOLED Gamut
 
-A KernelSU/Magisk module by **juanmacasado** that adds **Wide AMOLED Gamut** as a
-fifth native LiveDisplay profile on the OnePlus 7. No companion APK is required.
+[![CI](https://github.com/juanmacasado/OnePlus7-Wide-AMOLED-Gamut/actions/workflows/ci.yml/badge.svg)](https://github.com/juanmacasado/OnePlus7-Wide-AMOLED-Gamut/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/juanmacasado/OnePlus7-Wide-AMOLED-Gamut)](https://github.com/juanmacasado/OnePlus7-Wide-AMOLED-Gamut/releases/latest)
+[![License: GPL-3.0-or-later and Apache-2.0](https://img.shields.io/badge/license-GPL--3.0--or--later%20%2B%20Apache--2.0-blue.svg)](LICENSING.md)
 
-**1.3.0-rc1 adds ROM-independent compatibility detection for Android 16/17.**
-LineageOS 24, crDroid Android 17 and other LineageOS-derived ROMs are admitted
-when their Oplus LiveDisplay, panel and loader contract matches. No Infinity-X
-build string or stock HAL hash is required.
+KernelSU / Magisk module that adds **Wide AMOLED Gamut**, the native color range of the panel, to the color profiles of LineageOS-based ROMs on the **OnePlus 7 (`guacamoleb`)**.
 
-This is a **prerelease**: the unchanged HAL was tested on Infinity-X 4.1, while
-the newly broadened installer has source/host-test coverage and awaits device
-reports on the other ROMs. Keep 1.2.0 as the stable reference. See the
-[portable compatibility audit](docs/PORTABLE-COMPATIBILITY.md),
-[earlier device validation](docs/ANDROID17-VALIDATION.md) and
-[recovery instructions](docs/RECOVERY.md).
+The profile appears in the ROM's own settings, next to Vivid, Natural, Cinematic and Brilliant, which stay as they are. There is no app to install.
 
-Independent community project; not affiliated with or endorsed by LineageOS,
-OnePlus, OxygenOS, Infinity-X or any other ROM project. Names identify
-compatibility only. The module overlays a vendor HAL and requests panel modes;
-an incompatible HAL or mounting setup can break LiveDisplay or system startup.
+> [!WARNING]
+> The module replaces a vendor service while it is enabled. The installer refuses anything it does not recognize, but a problem at boot is still possible. Read [Recovery](docs/RECOVERY.md) before you install it, and use it at your own risk.
 
-## Supported scope
+## Which version to use
 
-| Device / platform | Detection and evidence |
+Only the OnePlus 7 is supported. The OnePlus 7 Pro, the 7T and other phones are rejected.
+
+| Your ROM | Version | State |
+| --- | --- | --- |
+| Infinity-X 4.1, build of 2 November 2026 (Android 17) | [v1.2.0](https://github.com/juanmacasado/OnePlus7-Wide-AMOLED-Gamut/releases/tag/v1.2.0) | Tested on the phone |
+| Android 16 ROM based on LineageOS | [v1.2.0](https://github.com/juanmacasado/OnePlus7-Wide-AMOLED-Gamut/releases/tag/v1.2.0) | Accepted if the display service matches |
+| Any other build based on LineageOS, with Android 17 | [v1.3.0-rc1](https://github.com/juanmacasado/OnePlus7-Wide-AMOLED-Gamut/releases/tag/v1.3.0-rc1) (prerelease) | Accepted if the display service matches. Reports are welcome |
+
+On Android 17, v1.2.0 only accepts that one build. v1.3.0-rc1 looks at the display service itself instead of the name of the ROM. Its checks have been run on Infinity-X 4.3; a clean installation of it has not been tested yet.
+
+The module also keeps working through ROM updates: a copy installed on Infinity-X 4.1 is in daily use on Infinity-X 4.3. See [Compatibility](docs/PORTABLE-COMPATIBILITY.md) for the exact checks and the evidence.
+
+### Kernel
+
+| Kernel | Works |
 | --- | --- |
-| OnePlus 7 / Android 17 / Infinity-X 4.1 | Earlier physical HAL validation; new contract gates await a new device run |
-| OnePlus 7 / Android 17 / LineageOS 24 or crDroid | Matching HAL/device sources reviewed; runtime-contract detection enabled; physical tests pending |
-| OnePlus 7 / Android 17 / other LineageOS-derived ROMs | Same contract required, independent of branding; physical tests pending |
-| OnePlus 7 / Android 16 / SDK 36 | Same new contract gates; prior-version scope retained |
-| Other devices or SDKs | Rejected |
+| The one that comes with the ROM (Linux 4.14) | Yes |
+| [Neptune kernel for the OnePlus 7, on Infinity-X](https://github.com/juanmacasado/Neptune_kernel_sm8150_oneplus) (Linux 7.3) | Yes, it has the color matrices of this panel |
+| Other Linux 7.3 kernels | Only if they accept the color seeds of the OnePlus 7 panel. Without them, the profiles look the same |
 
-Every install requires arm64, 4 KiB pages, Oplus panel support, exactly the
-supported companion services, the frozen AIDL V1 version/hash, the standard
-four-profile map and QDCM modes, plus integrity and vendor-namespace linker
-validation. Unknown service/profile maps fail closed. Sharing a LineageOS base
-alone is insufficient; see the [full contract](docs/PORTABLE-COMPATIBILITY.md).
-Recovery installation is rejected. No ROM, kernel or partition is flashed by
-the compatibility checks.
+[Kernel support](docs/KERNEL.md) explains what the kernel has to provide.
 
 ## Profiles
 
-| ID | LiveDisplay profile | QDCM panel mode | Oplus seed |
-| --- | --- | --- | --- |
-| 0 | Vivid | zhal_native | 0 |
-| 1 | Natural | SRGB | 1 |
-| 2 | Cinematic / P3 | zhal_native | 1 |
-| 3 | Brilliant | advance_p3 | 0 |
-| 4 | Wide AMOLED Gamut | advance_native | 3 |
+| ID | Profile | Panel mode (QDCM) | Color seed |
+| ---: | --- | --- | ---: |
+| 0 | Vivid | `zhal_native` | 0 |
+| 1 | Natural | `SRGB` | 1 |
+| 2 | Cinematic | `zhal_native` | 1 |
+| 3 | Brilliant | `advance_p3` | 0 |
+| **4** | **Wide AMOLED Gamut** | **`advance_native`** | **3** |
 
-Wide AMOLED Gamut uses the display firmware's existing `advance_native` mode;
-this project exposes it in the native profile list while preserving all four
-stock profiles. Driver/QDCM verification is not a colorimeter measurement of
-gamut or accuracy. Settings reads the fifth profile from the HAL; no overlay,
-SurfaceFlinger property override or feature spoof is installed.
+`advance_native` is already in the firmware of the phone, but the ROM does not offer it. It shows colors with the full range of the panel, so they look more saturated than intended. For accurate colors, use Natural. The result has not been measured with a colorimeter.
 
-## Build and installation
+## Installation
+
+1. Download the ZIP from [Releases](https://github.com/juanmacasado/OnePlus7-Wide-AMOLED-Gamut/releases) and check it against its `.sha256` file.
+2. Install it from the manager of KernelSU or Magisk, with Android running. KernelSU also needs a metamodule that can mount files.
+3. Read the result. The installer saves a backup in `/data/adb/oneplus7-gamut-backups/`: copy it to a computer.
+4. Reboot, and choose the profile in **Settings → Display → LiveDisplay → Color profile**.
+
+The **Action** button of the module shows the active profile, the panel mode and the seed. It does not change anything.
+
+## Disabling and uninstalling
+
+The original service does not know profile 4, so another profile has to be selected before it comes back. This command selects Natural and disables the module for the next boot:
 
 ```sh
-bash scripts/build-module.sh
-python3 -m unittest discover -s tests -v
+su -c 'sh /data/adb/modules/oneplus7_extended_display_modes/disable.sh'
 ```
 
-Python 3 is the only packaging dependency. The output and SHA-256 file are in
-`out/`. Sorted paths, fixed UTC timestamps and permissions, and uncompressed ZIP
-entries make builds byte reproducible. Optional `SOURCE_DATE_EPOCH` must be the
-same for comparisons. The HAL remains the original documented binary-patched
-prebuilt; see [source and reproducibility notes](SOURCE.md).
+Uninstalling from the manager also goes back to Natural. If the phone does not boot, follow [Recovery](docs/RECOVERY.md).
 
-1. Preserve the previous ZIP on the computer.
-2. Install the ZIP in KernelSU Next/Magisk on a matching ROM. KernelSU requires
-   a working mount-capable metamodule.
-3. Read the installer results and copy its independent backup from
-   `/data/adb/oneplus7-gamut-backups/` to the computer before rebooting.
-4. With recovery access prepared, perform a controlled reboot and confirm the
-   five profiles in Settings → Display → LiveDisplay → Color profile.
+## How it works
 
-The payload is packaged under `system/vendor/bin/hw/`, the standard module
-mount layout. The physical vendor partition is never written. Do not disable
-and immediately reboot while persisted mode 4 is selected: use the
-[safe-disable helper](docs/RECOVERY.md), which selects and verifies Natural.
-Uninstall also normalizes the profile; independent backups are retained.
+```mermaid
+flowchart LR
+    A["ROM settings"] --> B["LiveDisplay service<br/>(replaced by this module)"]
+    B -->|"panel mode"| C["Display composer (QDCM)"]
+    B -->|"color seed"| D["Kernel, panel driver"]
+    C --> E["AMOLED panel"]
+    D --> E
+```
 
-## Diagnostics and runtime
+- The module mounts a copy of the ROM's LiveDisplay service that has one more entry in its list of profiles. The vendor partition is never written.
+- A script checks the profile after boot and restores its seed if something else changes it. It stops after repeated failures.
+- It does not change the SELinux policy, SurfaceFlinger or any app.
 
-The module Action is read only. It reports persisted/current mode, seed,
-Qualcomm panel QDCM, ROM, service state, visible HAL hash and installation record.
-SF's framework `ColorMode::SRGB` is a different field from Qualcomm's panel mode.
+The service is a patched binary, not a new build. [Source and provenance](SOURCE.md) says where it comes from and how to reproduce it. A ROM does not need any of this: it can add the profile with [one line of source code](docs/INTEGRATION.md).
 
-- Runtime log: `/data/adb/modules/oneplus7_extended_display_modes/display-modes.log`
-- Installation record: `/data/adb/modules/oneplus7_extended_display_modes/compatibility.info`
-- Dependency check: `/data/adb/modules/oneplus7_extended_display_modes/linker-check.txt`
+## Building
 
-The service waits at most 240 seconds for boot/HAL readiness, makes at most three
-boot repair attempts and stops on repeated failures. The monitor checks seed
-at five-second intervals; it does not claim continuous QDCM or HDR verification.
-No SELinux policy changes are shipped. Logs are bounded throughout operation.
+It needs Python 3 and nothing else. The ZIP is reproducible, byte by byte.
 
-## ROM integration and attribution
+```sh
+bash scripts/build-module.sh              # out/*.zip and its .sha256
+python3 -m unittest discover -s tests -v  # host tests
+```
 
-The preferred fully source-built route is to apply the authored
-[source patch](patches/0001-oplus-livedisplay-add-Wide-AMOLED-Gamut-display-mode.patch)
-and build the HAL with the ROM. The existing prebuilt was binary-patched from an
-Infinity-X Android 16 HAL; it should not be incorporated into a ROM build.
-See the [integration guide](docs/INTEGRATION.md), [SOURCE.md](SOURCE.md),
-[NOTICE](NOTICE), [LICENSE](LICENSE) and [contribution guide](CONTRIBUTING.md).
-Preserve original Git authorship when applying the integration patch.
+## Documentation
+
+| Document | Contents |
+| --- | --- |
+| [Compatibility](docs/PORTABLE-COMPATIBILITY.md) | What the installer checks, and on which ROMs it has been tested |
+| [Kernel support](docs/KERNEL.md) | What the kernel provides, and the Linux 7.3 kernel for this phone |
+| [Recovery](docs/RECOVERY.md) | Backups, safe disabling and what to do if the phone does not boot |
+| [ROM integration](docs/INTEGRATION.md) | The source patch for ROM maintainers |
+| [Android 17 validation](docs/ANDROID17-VALIDATION.md) | Test record of v1.2.0 |
+| [Source and provenance](SOURCE.md) | Origin of the binary and how to reproduce it |
+| [Changelog](CHANGELOG.md) | Changes in each version |
+
+To report a result or send a change, see [Contributing](CONTRIBUTING.md).
+
+## Related projects
+
+- [Neptune kernel for the OnePlus 7, on Infinity-X](https://github.com/juanmacasado/Neptune_kernel_sm8150_oneplus): Linux 7.3 for this phone, with the panel colors that this module needs.
+- [acc-config](https://github.com/juanmacasado/acc-config): charging profiles for the OnePlus 7 and the OnePlus 12.
+
+## Credits
+
+- [The LineageOS Project](https://github.com/LineageOS/android_hardware_oplus): the LiveDisplay service that this module modifies.
+- [Project Infinity-X](https://github.com/ProjectInfinity-X): the build from which the binary was taken.
+
+This is an independent project, not affiliated with or endorsed by OnePlus, LineageOS, Infinity-X or any other ROM. Product names belong to their owners and are used only to describe compatibility.
 
 ## License
 
-Original module scripts, packaging tools, tests and project documentation are
-licensed under **GNU GPL version 3 or later** (`GPL-3.0-or-later`). See [LICENSE](LICENSE).
-
-The bundled LineageOS-derived HAL, its binary-patch tooling and ROM integration
-patch retain **Apache-2.0**, with their original notices and license text. These
-are separately identified components, not relicensed GPL binaries. See the
-[licensing map](LICENSING.md), [Apache license](LICENSES/Apache-2.0.txt) and
-[NOTICE](NOTICE). Previous Apache-2.0 releases retain their original permissions.
+Copyright (C) 2026 juanmacasado. Licensed under the [GNU General Public License v3.0 or later](LICENSE), except the LiveDisplay service and everything in `patches/`, which keep the [Apache License 2.0](LICENSES/Apache-2.0.txt) of LineageOS. See the [licensing map](LICENSING.md) and the [NOTICE](NOTICE).

@@ -20,5 +20,5 @@ The LineageOS Project and is distributed under the Apache License 2.0.
 ## Immediate build source
 
 The specific prebuilt bytes patched by this project were extracted from an
-Infinity-X (Android 16, guacamoleb) build. See `NOTICE` and `SOURCE.md` for
+Infinity-X build for the OnePlus 7 (Android 16). See `NOTICE` and `SOURCE.md` for
 details. Infinity-X is not affiliated with this project.

@@ -1,4 +1,6 @@
-# Android 17 / Infinity-X 4.1 validation — 2026-11-02
+# Android 17 validation of 1.2.0
+
+Tested on 2026-11-02 with Infinity-X 4.1.
 
 Historical audit for 1.2.0. Current 1.3.0-rc1 compatibility checks and their
 validation limits are in [PORTABLE-COMPATIBILITY.md](PORTABLE-COMPATIBILITY.md).

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+* Rewrites the README and reorganizes the documentation. States which version fits each ROM.
+* Adds `docs/KERNEL.md`: what the kernel has to provide, and the Linux 7.3 kernel for this phone that has the color matrices of its panel.
+* Records a device check on Infinity-X 4.3: the module stays active after the ROM update, and the read-only checks of 1.3.0-rc1 pass.
+* Uses the standard text of the GPL in `LICENSE`. The license does not change.
+* Fixes a host test that waited forever when it was run from a terminal.
+* No change to the module, its scripts or the bundled HAL.
+
+
 ## 1.3.0-rc1 — 2026-11-03
 
 * Replaces the Android 17 Infinity-X build/HAL-hash allowlist with a ROM-independent Oplus runtime contract for SDK 36/37 on the OnePlus 7.

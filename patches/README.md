@@ -1,4 +1,6 @@
-# Tested prebuilt patch tooling
+# Patch tooling of the LiveDisplay service
+
+Licensed under the [Apache License 2.0](../LICENSES/Apache-2.0.txt), like the service itself. See the [licensing map](../LICENSING.md).
 
 These files reproduce the currently bundled five-mode HAL from the exact tested Infinity-X reference binary. They are retained for auditability and reproducibility of the distributed object.
 
