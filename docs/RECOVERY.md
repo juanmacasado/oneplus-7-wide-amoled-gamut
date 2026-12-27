@@ -1,6 +1,6 @@
 # Installation and recovery
 
-Written for 1.3.0-rc2. The recovery steps also apply to 1.2.0.
+Written for 1.3.0. The recovery steps also apply to 1.2.0.
 
 The HAL was tested through a temporary mount, with stock restored afterward.
 The corrected RC2 was subsequently installed through KernelSU Next / Hybrid Mount
@@ -8,8 +8,8 @@ and the maintainer reported that it works. A separate post-install boot audit
 and recovery test were not captured. Keep the original ZIP and the ROM's
 recovery/firmware available. Do not assume a bootloop is impossible.
 
-1.3.0 accepts more ROMs than 1.2.0 and is a prerelease: other ROMs, and a clean
-installation of it, have not been tested on a device yet. See
+1.3.0 accepts more ROMs than 1.2.0. On the phone it has only been tested with
+Infinity-X 4.3; the installer warns you if yours is a different one. See
 [portable compatibility](PORTABLE-COMPATIBILITY.md). No prior backup is removed.
 
 ## Before installation

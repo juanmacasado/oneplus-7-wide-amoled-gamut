@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 — 2026-12-27
+
+* First stable version for any ROM based on LineageOS with Android 16 or 17 whose display service matches. The installer checks the service instead of the name of the ROM, and warns if the ROM has not been tested.
+* Tested on Infinity-X 4.3: update over 1.2.0-rc2, installation over the ROM's own service, `disable.sh`, the five profiles and the repair of the active one. Other ROMs still need reports.
+* The changes since 1.2.0 are listed below, in rc1 and rc2. From rc2, only the version and the documentation change.
+
+
 ## 1.3.0-rc2 — 2026-12-27
 
 * Adds updates from the manager of KernelSU or Magisk (`updateJson`). Earlier versions have to be updated by hand once.

@@ -17,11 +17,11 @@ Only the OnePlus 7 is supported. The OnePlus 7 Pro, the 7T and other phones are 
 
 | Your ROM | Version | State |
 | --- | --- | --- |
-| Infinity-X 4.1, build of 2 November 2026 (Android 17) | [v1.2.0](https://github.com/juanmacasado/oneplus-7-wide-amoled-gamut/releases/tag/v1.2.0) | Tested on the phone |
-| Android 16 ROM based on LineageOS | [v1.2.0](https://github.com/juanmacasado/oneplus-7-wide-amoled-gamut/releases/tag/v1.2.0) | Accepted if the display service matches |
-| Any other build based on LineageOS, with Android 17 | [v1.3.0-rc2](https://github.com/juanmacasado/oneplus-7-wide-amoled-gamut/releases/tag/v1.3.0-rc2) (prerelease) | Accepted if the display service matches. Reports are welcome |
+| Infinity-X 4.3 (Android 17) | [v1.3.0](https://github.com/juanmacasado/oneplus-7-wide-amoled-gamut/releases/tag/v1.3.0) | Tested on the phone |
+| Infinity-X 4.1 (Android 17) | [v1.3.0](https://github.com/juanmacasado/oneplus-7-wide-amoled-gamut/releases/tag/v1.3.0) | Tested on the phone with v1.2.0, which has the same display service |
+| Any other ROM based on LineageOS, with Android 16 or 17 | [v1.3.0](https://github.com/juanmacasado/oneplus-7-wide-amoled-gamut/releases/tag/v1.3.0) | Accepted if the display service matches. Not tested: the installer warns you. Reports are welcome |
 
-On Android 17, v1.2.0 only accepts that one build. v1.3.0-rc2 looks at the display service itself instead of the name of the ROM, and warns if nobody has tested yours. Its checks have been run on Infinity-X 4.3; a clean installation of it has not been tested yet.
+The installer looks at the display service itself, not at the name of the ROM. v1.2.0 only accepts one build of Infinity-X on Android 17.
 
 The module also keeps working through ROM updates: a copy installed on Infinity-X 4.1 is in daily use on Infinity-X 4.3. See [Compatibility](docs/PORTABLE-COMPATIBILITY.md) for the exact checks and the evidence.
 
@@ -58,7 +58,7 @@ The **Action** button of the module shows the active profile, the panel mode and
 
 ## Updates
 
-Since v1.3.0-rc2, the manager of KernelSU or Magisk offers new versions of the module by itself. It reads [`update.json`](update.json) from this repository. Nothing is installed until you accept it, and the installer runs the same checks as the first time. Earlier versions have to be updated by hand once.
+Since v1.3.0, the manager of KernelSU or Magisk offers new versions of the module by itself. It reads [`update.json`](update.json) from this repository. Nothing is installed until you accept it, and the installer runs the same checks as the first time. Earlier versions have to be updated by hand once.
 
 A ROM update does not remove the module.
 

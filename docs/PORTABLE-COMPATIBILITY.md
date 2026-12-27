@@ -1,6 +1,6 @@
 # Compatibility
 
-What the installer of 1.3.0 checks, since rc1, and where it has been tested.
+What the installer of 1.3.0 checks, and where it has been tested.
 
 Audited 2026-11-03, with a device check added on 2026-12-27. Only the
 **OnePlus 7 (`guacamoleb`, models GM190x)** is supported;
@@ -65,7 +65,7 @@ and normal root-manager system/vendor overlay used by 1.2.0.
 
 The installer records the original visible HAL hash for diagnostics, not as a
 ROM allowlist. LineageOS/crDroid/Infinity-X properties are informational only:
-since rc2 the installer warns when the ROM is not one of those tested on the phone.
+the installer warns when the ROM is not one of those tested on the phone.
 There is no "force", brand whitelist or bypass for a failed contract check.
 A custom ROM sharing a LineageOS base can still fail a legitimate check.
 
@@ -74,15 +74,14 @@ A custom ROM sharing a LineageOS base can still fail a legitimate check.
 | ROM / platform | Evidence | Current status |
 | --- | --- | --- |
 | Infinity-X 4.1 / Android 17 / GM1901 | Earlier ADB five-mode, seed, QDCM, persistence and disable tests; successful RC2 install; maintainer reports working | HAL validated on device |
-| Infinity-X 4.3 / Android 17 / GM1901 | [Device check of 2026-12-27](#device-check-on-infinity-x-43), with a module installed before the ROM update | Module in daily use; the installer checks pass on device; clean install of 1.3.0 pending |
+| Infinity-X 4.3 / Android 17 / GM1901 | [Device check of 2026-12-27](#device-check-on-infinity-x-43), with a module installed before the ROM update | Installed over the service of the ROM and in daily use |
 | LineageOS 24 / Android 17 | Oplus HAL and OnePlus 7 common source review above | Installer permits matching contract; real-device validation pending |
 | crDroid Android 17 (`17.0`) | Same Oplus sources and relevant sm8150 flags; inherited stable interface | Installer permits matching contract; real-device validation pending |
 | Other LineageOS-derived Android 17 ROMs | Same runtime contract required; no brand check | Detected compatibility only; real-device validation pending |
 | Android 16 / SDK 36 | Previous release's device scope, plus the new contract gates | No new Android 16 device test |
 
-The phone was disconnected when 1.3.0-rc1 was prepared. No ROM was flashed, no new
-module was installed and no LineageOS/crDroid boot test was performed. This is
-therefore published as a **prerelease**, retaining 1.2.0 as the stable release.
+No LineageOS or crDroid build has been booted with the module. On those ROMs, a
+passed installer check is the only evidence.
 
 Host regression tests exercise captured four/five-mode service replies,
 malformed/custom/denied replies, frozen AIDL version/hash replies, differing
@@ -118,17 +117,27 @@ The read-only functions of `module/compatibility.sh` were run on the phone:
 | Vendor test namespace in the linker configuration | Present |
 | Active profile after boot | 4, seed 3, `advance_native` |
 
-The installer of 1.3.0-rc2 was then run on the same phone, from a temporary
-folder and without installing the result. Every check passed, including the
-linker check of the payload. The scripts of rc2 were also run there with the
-BusyBox of KernelSU Next and with the system shell, against a simulated service.
+1.3.0-rc2 was then installed on the same phone with KernelSU Next and Hybrid
+Mount. 1.3.0 only differs from it in the version and the documentation.
 
-Not covered: the stock four-profile HAL of this build, and a clean installation
-of 1.3.0 followed by a reboot.
+| Test | Result |
+| --- | --- |
+| Update over 1.2.0-rc2, and reboot | Active profile kept, monitor running |
+| Another profile forced behind the monitor | Restored within 9 seconds |
+| `disable.sh`, and reboot | Natural selected. The ROM's own service is back, with four profiles |
+| Installation over the ROM's own service, and reboot | Every installer check passes; five profiles after the reboot |
+| The five profiles, one after the other | Saved mode, seed and QDCM mode as in the table of the README |
+
+The service of this build has the SHA-256
+`2b7df0f2f309d0d9eec9530e7c71671de55ed070ca2bc2853f652efe5eb8c8bc`. It is not
+the one audited in Infinity-X 4.1, so 1.2.0 would reject it.
+
+Not covered: uninstalling from the manager, recovery from a failed boot, and
+long-term use of 1.3.0.
 
 ## Reporting a matching ROM
 
-On a matching ROM, install the prerelease with a recovery route available and
+On a matching ROM, install the module with a recovery route available and
 retain the independently created backup. Report the ROM/build, device, installer
 result, `compatibility.info`, post-boot Action output and whether all five modes
 work after reboot and sleep/wake. Remove unrelated private log data before

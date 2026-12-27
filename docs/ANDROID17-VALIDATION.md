@@ -2,7 +2,7 @@
 
 Tested on 2026-11-02 with Infinity-X 4.1.
 
-Historical audit for 1.2.0. Current 1.3.0-rc1 compatibility checks and their
+Historical audit for 1.2.0. Current 1.3.0 compatibility checks and their
 validation limits are in [PORTABLE-COMPATIBILITY.md](PORTABLE-COMPATIBILITY.md).
 
 Public release: **1.2.0**, using the same payload as the tested RC2.
