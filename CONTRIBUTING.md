@@ -4,7 +4,7 @@ Only the OnePlus 7 (`guacamoleb`) is supported. Reports from other ROMs on this 
 
 ## Reporting a ROM
 
-Open a [compatibility report](https://github.com/juanmacasado/OnePlus7-Wide-AMOLED-Gamut/issues/new/choose), whether it worked or not. Please include:
+Open a [compatibility report](https://github.com/juanmacasado/OnePlus-7-Wide-AMOLED-Gamut/issues/new/choose), whether it worked or not. Please include:
 
 - ROM name and build (`ro.build.display.id`), and the kernel (`uname -r`).
 - Version of the module, and whether it installed. If it did not, the message of the installer.

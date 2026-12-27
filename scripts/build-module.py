@@ -35,7 +35,7 @@ def main():
         if p.is_file():
             files[p.relative_to(root).as_posix()] = p
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    output = args.out_dir / f"OnePlus7-Wide-AMOLED-Gamut-LineageOS-v{props['version']}.zip"
+    output = args.out_dir / f"OnePlus-7-Wide-AMOLED-Gamut-LineageOS-v{props['version']}.zip"
     temporary = output.with_suffix(".zip.tmp")
     try:
         with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_STORED) as archive:
