@@ -6,11 +6,14 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   shellcheck:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: Install ShellCheck
         run: sudo apt-get update && sudo apt-get install -y shellcheck
       - name: Check module and build scripts
@@ -19,8 +22,8 @@ jobs:
   python-lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.x'
       - name: Install ruff
@@ -32,21 +35,23 @@ jobs:
     runs-on: ubuntu-latest
     needs: [shellcheck, python-lint]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: Build the flashable module
         run: |
           python3 -m unittest discover -s tests -v
           bash scripts/build-module.sh
-      - name: Test parsers with BusyBox awk
+      - name: Test with the shells and awk of a phone
         run: |
           sudo apt-get update
-          sudo apt-get install -y busybox
+          sudo apt-get install -y busybox mksh
           mkdir -p "$RUNNER_TEMP/gamut-busybox"
           ln -s "$(command -v busybox)" "$RUNNER_TEMP/gamut-busybox/awk"
-          PATH="$RUNNER_TEMP/gamut-busybox:$PATH" python3 -m unittest discover -s tests -v
+          export PATH="$RUNNER_TEMP/gamut-busybox:$PATH"
+          TEST_SHELL='busybox sh' python3 -m unittest discover -s tests -v  # root managers
+          TEST_SHELL=mksh python3 -m unittest discover -s tests -v          # Android's sh
       - name: Verify bundled HAL integrity
         run: |
-          EXPECTED="277edf431056e91a8dbf69582b4dd788abe13958b9222deb21247254dcfeeb3f"
+          EXPECTED="$(sed -n 's/^PAYLOAD_HASH=//p' module/common.sh)"
           ACTUAL="$(sha256sum prebuilt/vendor/bin/hw/vendor.lineage.livedisplay-service.oplus | awk '{print $1}')"
           if [ "$ACTUAL" != "$EXPECTED" ]; then
             echo "Bundled HAL SHA-256 mismatch: expected $EXPECTED, got $ACTUAL" >&2
@@ -54,7 +59,7 @@ jobs:
           fi
           echo "Bundled HAL SHA-256 verified: $ACTUAL"
       - name: Upload built module
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: flashable-module
           path: out/*.zip

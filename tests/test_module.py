@@ -2,7 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Safety regressions for installer gates and reproducible packaging."""
 import hashlib
+import json
 import os
+import re
+import shlex
 import shutil
 import subprocess
 import tempfile
@@ -14,10 +17,13 @@ ROOT = Path(__file__).resolve().parents[1]
 STOCK = 'e560a2af35908d40e6f564f2f72bb315ddd3bd3cc3da13fca49c2bcdc3ce40e5'
 PAYLOAD = '277edf431056e91a8dbf69582b4dd788abe13958b9222deb21247254dcfeeb3f'
 
+# The root managers run the scripts with BusyBox ash; `sh` on Android is mksh.
+SHELL = shlex.split(os.environ.get('TEST_SHELL', 'sh'))
+
 
 class ModuleTests(unittest.TestCase):
     def shell(self, script, **env):
-        return subprocess.run(['sh', '-c', script], text=True, capture_output=True,
+        return subprocess.run([*SHELL, '-c', script], text=True, capture_output=True,
                               stdin=subprocess.DEVNULL,
                               env={**os.environ, **env}, check=False)
 
@@ -44,12 +50,152 @@ class ModuleTests(unittest.TestCase):
                                 REPLY=reply)
             self.assertEqual(result.returncode, expected)
 
+    def props(self):
+        return dict(line.split('=', 1) for line in
+                    (ROOT / 'module/module.prop').read_text().splitlines())
+
+    def test_one_version_everywhere(self):
+        props = self.props()
+        version = props['version']
+        for script in (ROOT / 'module').glob('*.sh'):
+            self.assertNotRegex(script.read_text(), r'\d+\.\d+\.\d+(-rc\d+)?\b', script.name)
+        self.assertIn(f'version: "{version}"', (ROOT / 'CITATION.cff').read_text())
+        self.assertRegex((ROOT / 'CHANGELOG.md').read_text(), rf'(?m)^## {re.escape(version)} ')
+
+    def test_update_file_matches_the_module(self):
+        props = self.props()
+        version = props['version']
+        repository = 'juanmacasado/oneplus-7-wide-amoled-gamut'
+        raw = f'https://raw.githubusercontent.com/{repository}'
+        self.assertEqual(props['updateJson'], f'{raw}/main/update.json')
+        self.assertEqual(json.loads((ROOT / 'update.json').read_text()), {
+            'version': version, 'versionCode': int(props['versionCode']),
+            'zipUrl': f'https://github.com/{repository}/releases/download/v{version}/'
+                      f'OnePlus-7-Wide-AMOLED-Gamut-LineageOS-v{version}.zip',
+            'changelog': f'{raw}/v{version}/CHANGELOG.md'})
+
+    def run_script(self, name, ticks=None, mode='4', seed='3', **env):
+        """Run a module script against a simulated HAL, panel and clock.
+
+        `ticks` maps the number of a sleep to the shell code run during it.
+        """
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            stage = root / 'module'
+            shutil.copytree(ROOT / 'module', stage)
+            for item, value in [('mode', mode), ('seed', seed), ('calls', '')]:
+                (root / item).write_text(value)
+            for number, code in (ticks or {}).items():
+                (root / f'tick{number}').write_text(code)
+            (stage / 'common.sh').rename(stage / 'real.sh')
+            (stage / 'common.sh').write_text(f'''
+                . "$MODDIR/real.sh"
+                R={shlex.quote(str(root))}
+                MODE_FILE=$R/mode; SEED_NODE=$R/seed; TICK=0
+                [ -z "$PRELOAD_NO_SERVICE" ] || touch "$R/no-service"
+                sleep() {{
+                  TICK=$((TICK + 1))
+                  [ ! -f "$R/tick$TICK" ] || . "$R/tick$TICK"
+                  [ "$TICK" -lt 60 ] || {{ echo STILL_RUNNING; exit 77; }}
+                }}
+                getprop() {{ echo 1; }}
+                sha256sum() {{ echo "${{HASH_OVERRIDE:-$PAYLOAD_HASH}}  $1"; }}
+                dumpsys() {{ echo "Current Color Mode: ${{QDCM_OVERRIDE:-$(expected_qdcm "$(cat "$R/mode")")}}"; }}
+                service() {{
+                  case "$1" in
+                    check) [ -f "$R/no-service" ] && echo 'Service x: not found' || echo 'Service x: found' ;;
+                    call)
+                      [ "$3" = 4 ] || return 0
+                      echo "$5,$7" >> "$R/calls"
+                      if [ -f "$R/no-service" ]; then echo 'service: does not exist'; return 0; fi
+                      [ -f "$R/stuck" ] || expected_seed "$5" > "$R/seed"
+                      [ "$7" = 0 ] || printf %s "$5" > "$R/mode"
+                      echo "Result: Parcel(00000000 '....')" ;;
+                  esac
+                }}
+            ''')
+            result = subprocess.run([*SHELL, str(stage / name)], text=True, capture_output=True,
+                                    stdin=subprocess.DEVNULL, timeout=30,
+                                    env={**os.environ, **env}, check=False)
+            log = stage / 'display-modes.log'
+            return {'code': result.returncode, 'out': result.stdout + result.stderr,
+                    'log': log.read_text() if log.exists() else '',
+                    'mode': (root / 'mode').read_text(), 'seed': (root / 'seed').read_text().strip(),
+                    'calls': (root / 'calls').read_text().split(),
+                    'disabled': (stage / 'disable').exists()}
+
+    # In these tests sleep 1 is the boot check, and the monitor starts after it.
+    OFF = 'touch "$MODDIR/disable"'
+
+    def test_monitor_survives_blank_mode(self):
+        run = self.run_script('service.sh', {2: ': > "$R/mode"', 3: 'printf 4 > "$R/mode"',
+                                             4: 'echo 0 > "$R/seed"', 8: self.OFF})
+        self.assertEqual(run['code'], 0, run['out'] + run['log'])
+        self.assertIn("Unknown persisted mode ''; waiting", run['log'])
+        self.assertIn('repair mode=4 seed=0->3', run['log'])
+        self.assertEqual(run['calls'], ['4,0', '4,0', '1,1'])
+
+    def test_monitor_never_writes_an_unknown_mode(self):
+        run = self.run_script('service.sh', {2: 'printf 9 > "$R/mode"; echo 0 > "$R/seed"', 30: self.OFF})
+        self.assertEqual(run['calls'], ['4,0', '1,1'], run['log'])
+        self.assertEqual(run['log'].count('Unknown persisted mode'), 1)
+
+    def test_boot_waits_for_a_readable_mode(self):
+        run = self.run_script('service.sh', {1: 'printf 4 > "$R/mode"', 5: self.OFF}, mode='')
+        self.assertIn('boot profile verified', run['log'])
+        self.assertEqual(run['calls'], ['4,0', '1,1'])
+
+    def test_monitor_does_not_undo_a_profile_change(self):
+        # The HAL writes the seed first and the mode later.
+        run = self.run_script('service.sh', {2: 'echo 1 > "$R/seed"', 3: 'printf 1 > "$R/mode"', 6: self.OFF})
+        self.assertEqual(run['calls'], ['4,0', '1,1'], run['log'])
+
+    def test_monitor_tolerates_a_restart_of_the_service(self):
+        run = self.run_script('service.sh', {2: 'touch "$R/no-service"; echo 0 > "$R/seed"',
+                                             5: 'rm "$R/no-service"', 12: self.OFF})
+        self.assertEqual(run['code'], 0, run['log'])
+        self.assertIn('service unavailable', run['log'])
+        self.assertIn('repair mode=4 seed=0->3', run['log'])
+
+    def test_monitor_stops_after_repeated_failures(self):
+        run = self.run_script('service.sh', {2: 'touch "$R/stuck"; echo 0 > "$R/seed"'})
+        self.assertEqual(run['code'], 1, run['log'])
+        self.assertEqual(run['log'].count('repair mode='), 3)
+        self.assertIn('Repeated repair failure; stopping', run['log'])
+
+    def test_boot_gates(self):
+        run = self.run_script('service.sh', HASH_OVERRIDE='stock')
+        self.assertEqual((run['code'], run['calls']), (1, []))
+        run = self.run_script('service.sh', QDCM_OVERRIDE='SRGB')
+        self.assertEqual((run['code'], len(run['calls'])), (1, 3))
+        self.assertIn('Profile verification failed', run['log'])
+
+    def test_disable(self):
+        run = self.run_script('disable.sh')
+        self.assertEqual((run['code'], run['mode'], run['disabled']), (0, '1', True), run['out'])
+        self.assertEqual(run['calls'], ['1,1'])
+
+    def test_disable_and_uninstall_without_the_service(self):
+        missing = {'PRELOAD_NO_SERVICE': '1'}
+        run = self.run_script('disable.sh', **missing)
+        self.assertEqual((run['code'], run['mode'], run['disabled']), (1, '4', False), run['out'])
+        run = self.run_script('uninstall.sh', **missing)
+        self.assertEqual(run['mode'], '1')
+
+    def test_uninstall(self):
+        run = self.run_script('uninstall.sh')
+        self.assertEqual((run['mode'], run['calls']), ('1', ['1,1']))
+
+    def test_action_only_reads(self):
+        run = self.run_script('action.sh')
+        self.assertEqual((run['code'], run['mode'], run['seed'], run['calls']), (0, '4', '3', []))
+        self.assertIn('Persisted mode: 4', run['out'])
+        self.assertIn('Panel QDCM: advance_native (expected advance_native)', run['out'])
+
     def test_installer_gates_before_backups(self):
         cases = [({}, True), ({'SDK': '36'}, True),
-                 ({'ROM': 'LineageOS 24', 'HAL_HASH': 'different-lineage-build'}, True),
-                 ({'ROM': 'crDroid 13', 'HAL_HASH': 'different-crdroid-build'}, True),
-                 ({'ROM': 'another LineageOS-derived ROM', 'HAL_HASH': 'unknown'}, True),
-                 ({'ROM': '', 'HAL_HASH': 'unknown'}, True),
+                 ({'INFINITY': '4.3'}, True), ({'INFINITY': '4.4'}, True),
+                 ({'INFINITY': '', 'HAL_HASH': 'different-lineage-build'}, True),
                  ({'SDK': '38'}, False), ({'SDK': 'bad'}, False),
                  ({'MODEL': 'OnePlus7Pro'}, False), ({'PAGES': '16384'}, False),
                  ({'MOCK_PAYLOAD_HASH': 'corrupt'}, False),
@@ -104,7 +250,7 @@ class ModuleTests(unittest.TestCase):
                   getprop() { case "$1" in
                     ro.product.device|ro.product.vendor.device|ro.product.model|ro.infinity.device) echo "$MODEL" ;;
                     ro.build.version.sdk) echo "$SDK" ;;
-                    ro.infinity.build.version) echo "$ROM" ;; esac; }
+                    ro.infinity.version) echo "$INFINITY" ;; esac; }
                   timeout() { shift; "$@"; }
                   pm() { [ "$FEATURE" != missing ] && echo feature:org.lineageos.livedisplay; }
                   dumpsys() {
@@ -144,7 +290,7 @@ class ModuleTests(unittest.TestCase):
                   . "$MODPATH/customize.sh"
                 '''
                 env = {'SDK': '37', 'MODEL': 'guacamoleb', 'PAGES': '4096', 'HAL_HASH': STOCK,
-                       'MOCK_PAYLOAD_HASH': PAYLOAD, 'ROM': 'Project_Infinity-X-4.1-guacamoleb-02.11.2026',
+                       'MOCK_PAYLOAD_HASH': PAYLOAD, 'INFINITY': '4.1',
                        'SERVICE_REPLY': 'Service x: found', 'BOOTMODE': 'true', 'ARCH': 'arm64',
                        'LINK_STATUS': '0', 'MODPATH': str(stage),
                        'FIXTURES': str(ROOT / 'tests/fixtures'), 'MISSING_COMPANION': 'none',
@@ -154,6 +300,14 @@ class ModuleTests(unittest.TestCase):
                 self.assertEqual(result.returncode == 0, accept, result.stdout + result.stderr)
                 self.assertEqual((root / 'backups').exists(), accept)
                 self.assertEqual(mode.read_text(), '0')
+                if accept:
+                    values = env | override
+                    tested = values['SDK'] == '37' and values['INFINITY'] in ('4.1', '4.3')
+                    info = (stage / 'compatibility.info').read_text().splitlines()
+                    self.assertIn(f"module_version={self.props()['version']}", info)
+                    self.assertIn(f'rom_tested={str(tested).lower()}', info)
+                    self.assertIn(self.props()['version'], result.stdout.splitlines()[0])
+                    self.assertEqual('NOT been tested' in result.stdout, not tested)
                 if (root / 'vendor-test').exists():
                     self.assertEqual(list((root / 'vendor-test').iterdir()), [])
 

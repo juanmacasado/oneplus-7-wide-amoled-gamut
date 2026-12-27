@@ -1,6 +1,6 @@
 # Compatibility
 
-What the installer of 1.3.0-rc1 checks, and where it has been tested.
+What the installer of 1.3.0 checks, since rc1, and where it has been tested.
 
 Audited 2026-11-03, with a device check added on 2026-12-27. Only the
 **OnePlus 7 (`guacamoleb`, models GM190x)** is supported;
@@ -64,7 +64,8 @@ linker configuration. Successful installation keeps the independent backups
 and normal root-manager system/vendor overlay used by 1.2.0.
 
 The installer records the original visible HAL hash for diagnostics, not as a
-ROM allowlist. LineageOS/crDroid/Infinity-X properties are informational only.
+ROM allowlist. LineageOS/crDroid/Infinity-X properties are informational only:
+since rc2 the installer warns when the ROM is not one of those tested on the phone.
 There is no "force", brand whitelist or bypass for a failed contract check.
 A custom ROM sharing a LineageOS base can still fail a legitimate check.
 
@@ -73,7 +74,7 @@ A custom ROM sharing a LineageOS base can still fail a legitimate check.
 | ROM / platform | Evidence | Current status |
 | --- | --- | --- |
 | Infinity-X 4.1 / Android 17 / GM1901 | Earlier ADB five-mode, seed, QDCM, persistence and disable tests; successful RC2 install; maintainer reports working | HAL validated on device |
-| Infinity-X 4.3 / Android 17 / GM1901 | [Device check of 2026-12-27](#device-check-on-infinity-x-43), with a module installed before the ROM update | Module in daily use; contract checks pass on device; clean install of 1.3.0-rc1 pending |
+| Infinity-X 4.3 / Android 17 / GM1901 | [Device check of 2026-12-27](#device-check-on-infinity-x-43), with a module installed before the ROM update | Module in daily use; the installer checks pass on device; clean install of 1.3.0 pending |
 | LineageOS 24 / Android 17 | Oplus HAL and OnePlus 7 common source review above | Installer permits matching contract; real-device validation pending |
 | crDroid Android 17 (`17.0`) | Same Oplus sources and relevant sm8150 flags; inherited stable interface | Installer permits matching contract; real-device validation pending |
 | Other LineageOS-derived Android 17 ROMs | Same runtime contract required; no brand check | Detected compatibility only; real-device validation pending |
@@ -117,9 +118,13 @@ The read-only functions of `module/compatibility.sh` were run on the phone:
 | Vendor test namespace in the linker configuration | Present |
 | Active profile after boot | 4, seed 3, `advance_native` |
 
-This covers the queries, not the installer: the stock four-profile HAL of this
-build, the linker check of the payload and a clean installation of 1.3.0-rc1
-were not exercised.
+The installer of 1.3.0-rc2 was then run on the same phone, from a temporary
+folder and without installing the result. Every check passed, including the
+linker check of the payload. The scripts of rc2 were also run there with the
+BusyBox of KernelSU Next and with the system shell, against a simulated service.
+
+Not covered: the stock four-profile HAL of this build, and a clean installation
+of 1.3.0 followed by a reboot.
 
 ## Reporting a matching ROM
 

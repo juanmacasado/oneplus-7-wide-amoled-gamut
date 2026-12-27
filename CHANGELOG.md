@@ -1,14 +1,20 @@
 # Changelog
 
-## Unreleased
+## 1.3.0-rc2 — 2026-12-27
 
-* Rewrites the README and reorganizes the documentation. States which version fits each ROM.
+* Adds updates from the manager of KernelSU or Magisk (`updateJson`). Earlier versions have to be updated by hand once.
+* The profile monitor no longer stops for good if it reads the saved profile while the display service is rewriting it. It waits, and writes nothing until the profile is known again.
+* The monitor also tolerates a restart of the display service, and looks twice before it restores a seed, so that it does not undo a profile change in progress.
+* The installer warns when the ROM has not been tested, and records it in `compatibility.info`.
+* The version is only written in `module.prop`.
+* Adds tests for `service.sh`, `disable.sh`, `uninstall.sh` and `action.sh`. CI runs all of them with BusyBox and mksh too, and pins its actions by commit.
+* Rewrites the README and reorganizes the documentation. States which version fits each ROM, and updates the recovery guide.
 * Adds `docs/KERNEL.md`: what the kernel has to provide, and the Linux 7.3 kernel for this phone that has the color matrices of its panel.
 * Records a device check on Infinity-X 4.3: the module stays active after the ROM update, and the read-only checks of 1.3.0-rc1 pass.
 * Uses the standard text of the GPL in `LICENSE`. The license does not change.
 * Fixes a host test that waited forever when it was run from a terminal.
-* Renames the repository to `oneplus-7-wide-amoled-gamut`. The ZIP of the next release will start with `OnePlus-7-Wide-AMOLED-Gamut`. Old links still work.
-* No change to the module, its scripts or the bundled HAL.
+* Renames the repository to `oneplus-7-wide-amoled-gamut`, and the ZIP to `OnePlus-7-Wide-AMOLED-Gamut-…`. Old links still work.
+* No change to the bundled HAL or to the profiles. Still a prerelease: a clean installation and other ROMs need device reports.
 
 
 ## 1.3.0-rc1 — 2026-11-03

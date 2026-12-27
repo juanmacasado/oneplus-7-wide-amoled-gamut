@@ -1,6 +1,6 @@
 # Installation and recovery
 
-Written for 1.3.0-rc1. The recovery steps also apply to 1.2.0.
+Written for 1.3.0-rc2. The recovery steps also apply to 1.2.0.
 
 The HAL was tested through a temporary mount, with stock restored afterward.
 The corrected RC2 was subsequently installed through KernelSU Next / Hybrid Mount
@@ -8,13 +8,14 @@ and the maintainer reported that it works. A separate post-install boot audit
 and recovery test were not captured. Keep the original ZIP and the ROM's
 recovery/firmware available. Do not assume a bootloop is impossible.
 
-1.3.0-rc1 broadens installer detection and is a prerelease; new getters/gates
-and additional ROMs have not yet been tested on a device. See
+1.3.0 accepts more ROMs than 1.2.0 and is a prerelease: other ROMs, and a clean
+installation of it, have not been tested on a device yet. See
 [portable compatibility](PORTABLE-COMPATIBILITY.md). No prior backup is removed.
 
 ## Before installation
 
-1. Keep the SHA-256-verified original 1.1.1.1 ZIP outside the phone as well.
+1. Keep the ZIP of the version that works for you now outside the phone, checked
+   against its `.sha256` file. Versions before 1.2.0 do not install on Android 17.
 2. Install the ZIP in the running KernelSU/Magisk manager. Recovery installs
    are rejected. KernelSU needs a working mount-capable metamodule.
 3. Read the compatibility result and backup path. The installer saves the
@@ -63,6 +64,6 @@ exercised during this audit. A raw `adb shell su` recovery route is unavailable
 once the temporary Shell root grant has been removed unless you grant it again.
 
 To return to an older module, disable this version and boot stock first, then reinstall
-the retained older ZIP **only on an Android version it supports**. The original
-1.1.1.1 installer rejects Android 17; a backup is not permission to bypass that
-check. Retain independent backups until the new version has been boot-tested.
+the retained older ZIP **only on an Android version it supports**. On Android 17,
+1.2.0 only accepts the Infinity-X 4.1 build of 2 November 2026, and earlier
+versions reject every ROM. Do not bypass that check. Retain independent backups until the new version has been boot-tested.

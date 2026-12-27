@@ -19,9 +19,9 @@ Only the OnePlus 7 is supported. The OnePlus 7 Pro, the 7T and other phones are 
 | --- | --- | --- |
 | Infinity-X 4.1, build of 2 November 2026 (Android 17) | [v1.2.0](https://github.com/juanmacasado/oneplus-7-wide-amoled-gamut/releases/tag/v1.2.0) | Tested on the phone |
 | Android 16 ROM based on LineageOS | [v1.2.0](https://github.com/juanmacasado/oneplus-7-wide-amoled-gamut/releases/tag/v1.2.0) | Accepted if the display service matches |
-| Any other build based on LineageOS, with Android 17 | [v1.3.0-rc1](https://github.com/juanmacasado/oneplus-7-wide-amoled-gamut/releases/tag/v1.3.0-rc1) (prerelease) | Accepted if the display service matches. Reports are welcome |
+| Any other build based on LineageOS, with Android 17 | [v1.3.0-rc2](https://github.com/juanmacasado/oneplus-7-wide-amoled-gamut/releases/tag/v1.3.0-rc2) (prerelease) | Accepted if the display service matches. Reports are welcome |
 
-On Android 17, v1.2.0 only accepts that one build. v1.3.0-rc1 looks at the display service itself instead of the name of the ROM. Its checks have been run on Infinity-X 4.3; a clean installation of it has not been tested yet.
+On Android 17, v1.2.0 only accepts that one build. v1.3.0-rc2 looks at the display service itself instead of the name of the ROM, and warns if nobody has tested yours. Its checks have been run on Infinity-X 4.3; a clean installation of it has not been tested yet.
 
 The module also keeps working through ROM updates: a copy installed on Infinity-X 4.1 is in daily use on Infinity-X 4.3. See [Compatibility](docs/PORTABLE-COMPATIBILITY.md) for the exact checks and the evidence.
 
@@ -56,6 +56,12 @@ The module also keeps working through ROM updates: a copy installed on Infinity-
 
 The **Action** button of the module shows the active profile, the panel mode and the seed. It does not change anything.
 
+## Updates
+
+Since v1.3.0-rc2, the manager of KernelSU or Magisk offers new versions of the module by itself. It reads [`update.json`](update.json) from this repository. Nothing is installed until you accept it, and the installer runs the same checks as the first time. Earlier versions have to be updated by hand once.
+
+A ROM update does not remove the module.
+
 ## Disabling and uninstalling
 
 The original service does not know profile 4, so another profile has to be selected before it comes back. This command selects Natural and disables the module for the next boot:
@@ -78,7 +84,7 @@ flowchart LR
 ```
 
 - The module mounts a copy of the ROM's LiveDisplay service that has one more entry in its list of profiles. The vendor partition is never written.
-- A script checks the profile after boot and restores its seed if something else changes it. It stops after repeated failures.
+- A script checks the profile after boot and restores its seed if something else changes it. It stops after repeated failures, and writes nothing while the saved profile is unknown.
 - It does not change the SELinux policy, SurfaceFlinger or any app.
 
 The service is a patched binary, not a new build. [Source and provenance](SOURCE.md) says where it comes from and how to reproduce it. A ROM does not need any of this: it can add the profile with [one line of source code](docs/INTEGRATION.md).

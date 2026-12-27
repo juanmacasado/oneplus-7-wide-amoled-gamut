@@ -8,7 +8,10 @@
 . "$MODPATH/compatibility.sh"
 PAYLOAD="$MODPATH/system/vendor/bin/hw/vendor.lineage.livedisplay-service.oplus"
 INFO="$MODPATH/compatibility.info"
-ui_print 'OnePlus 7 Wide AMOLED Gamut 1.3.0-rc1'
+# module.prop is the only place that states the version.
+VERSION=$(sed -n 's/^version=//p' "$MODPATH/module.prop")
+[ -n "$VERSION" ] || abort 'The version is missing in module.prop'
+ui_print "OnePlus 7 Wide AMOLED Gamut $VERSION"
 [ "${BOOTMODE:-false}" = true ] || abort 'Install from the root manager in running Android; recovery is not supported.'
 [ "$(id -u)" = 0 ] || abort 'Root is required.'
 [ "${ARCH:-}" = arm64 ] || abort 'Only arm64 is supported.'
@@ -20,6 +23,7 @@ MODEL=$(getprop ro.product.model)
 SDK=$(getprop ro.build.version.sdk)
 RELEASE=$(getprop ro.build.version.release)
 ROM_DISPLAY=$(getprop ro.build.display.id)
+INFINITY=$(getprop ro.infinity.version)
 DEVICE_OK=false
 for IDENTITY in "$DEVICE" "$VENDOR_DEVICE" "$MODEL" "$(getprop ro.infinity.device)"; do
   IDENTITY=$(printf '%s' "$IDENTITY" | tr '[:upper:]' '[:lower:]')
@@ -87,6 +91,8 @@ if [ "$LINKER_OK" != true ]; then
   fi
   abort 'HAL dependency resolution failed in vendor namespace'
 fi
+# Informational only: a ROM that nobody has tested is announced, not rejected.
+case "$SDK:$INFINITY" in 37:4.1|37:4.3) ROM_TESTED=true ;; *) ROM_TESTED=false ;; esac
 # No destructive upgrade: keep independent backups outside both module slots.
 BACKUP_ROOT=/data/adb/oneplus7-gamut-backups
 BACKUP="$BACKUP_ROOT/$(date -u '+%Y%m%dT%H%M%SZ')-$$"
@@ -101,11 +107,12 @@ if [ -d "$OLD" ]; then
   tar -cf "$BACKUP/previous-module.tar" -C "$OLD" . || abort 'Previous module backup failed'
 fi
 cat > "$INFO" <<INFOEOF
-module_version=1.3.0-rc1
+module_version=$VERSION
 sdk=$SDK
 release=$RELEASE
 rom_display=$ROM_DISPLAY
-infinity_version=$(getprop ro.infinity.version)
+infinity_version=$INFINITY
+rom_tested=$ROM_TESTED
 device=$DEVICE
 model=$MODEL
 original_visible_hal_sha256=$TARGET_HASH
@@ -129,5 +136,11 @@ ui_print "- Android $RELEASE / SDK $SDK; HAL checks passed"
 ui_print "- Backup: $BACKUP"
 ui_print '- system/vendor overlay prepared; physical vendor is unchanged'
 ui_print '- ROM-independent contract checks passed; no ROM build/hash lock'
-ui_print '- Physical validation: Infinity-X 4.1; other matching ROMs need device reports'
+if [ "$ROM_TESTED" = true ]; then
+  ui_print "- The module has been used on Infinity-X $INFINITY"
+else
+  ui_print '! WARNING: this module has NOT been tested on this ROM.'
+  ui_print '! The checks passed, but they cannot guarantee that it will work.'
+  ui_print '! Before rebooting, make sure you can disable a module without Android.'
+fi
 ui_print '- Read docs/PORTABLE-COMPATIBILITY.md and docs/RECOVERY.md before reboot'

@@ -28,7 +28,16 @@ python3 -m unittest discover -s tests -v
 bash scripts/build-module.sh
 ```
 
+CI repeats the tests with BusyBox (`TEST_SHELL='busybox sh'`), which is what the root managers use, and with mksh, the shell of Android.
+
 In the documentation, keep what was tested on a phone apart from what was only reviewed in source code.
+
+## Publishing a version
+
+1. Change `version` and `versionCode` in `module/module.prop`. The tests list the other files that have to match: `update.json`, `CITATION.cff` and `CHANGELOG.md`.
+2. Push the tag and create the release with its ZIP **before** pushing `main`. The managers read `update.json` from `main`, so the ZIP has to exist by then.
+
+`update.json` offers prereleases only until 1.3.0 is stable. After that, it only points to stable versions.
 
 ## License of contributions
 
