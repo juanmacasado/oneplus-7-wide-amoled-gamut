@@ -106,10 +106,9 @@ python3 -m unittest discover -s tests -v  # host tests
 
 To report a result or send a change, see [Contributing](CONTRIBUTING.md).
 
-## Related projects
+## Related project
 
 - [Neptune kernel for the OnePlus 7, on Infinity-X](https://github.com/juanmacasado/Neptune_kernel_sm8150_oneplus): Linux 7.3 for this phone, with the panel colors that this module needs.
-- [acc-config](https://github.com/juanmacasado/acc-config): charging profiles for the OnePlus 7 and the OnePlus 12.
 
 ## Credits
 
