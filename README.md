@@ -1,7 +1,7 @@
 # OnePlus 7 Wide AMOLED Gamut
 
-[![CI](https://github.com/juanmacasado/OnePlus-7-Wide-AMOLED-Gamut/actions/workflows/ci.yml/badge.svg)](https://github.com/juanmacasado/OnePlus-7-Wide-AMOLED-Gamut/actions/workflows/ci.yml)
-[![Latest release](https://img.shields.io/github/v/release/juanmacasado/OnePlus-7-Wide-AMOLED-Gamut)](https://github.com/juanmacasado/OnePlus-7-Wide-AMOLED-Gamut/releases/latest)
+[![CI](https://github.com/juanmacasado/oneplus-7-wide-amoled-gamut/actions/workflows/ci.yml/badge.svg)](https://github.com/juanmacasado/oneplus-7-wide-amoled-gamut/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/juanmacasado/oneplus-7-wide-amoled-gamut)](https://github.com/juanmacasado/oneplus-7-wide-amoled-gamut/releases/latest)
 [![License: GPL-3.0-or-later and Apache-2.0](https://img.shields.io/badge/license-GPL--3.0--or--later%20%2B%20Apache--2.0-blue.svg)](LICENSING.md)
 
 KernelSU / Magisk module that adds **Wide AMOLED Gamut**, the native color range of the panel, to the color profiles of LineageOS-based ROMs on the **OnePlus 7 (`guacamoleb`)**.
@@ -17,9 +17,9 @@ Only the OnePlus 7 is supported. The OnePlus 7 Pro, the 7T and other phones are 
 
 | Your ROM | Version | State |
 | --- | --- | --- |
-| Infinity-X 4.1, build of 2 November 2026 (Android 17) | [v1.2.0](https://github.com/juanmacasado/OnePlus-7-Wide-AMOLED-Gamut/releases/tag/v1.2.0) | Tested on the phone |
-| Android 16 ROM based on LineageOS | [v1.2.0](https://github.com/juanmacasado/OnePlus-7-Wide-AMOLED-Gamut/releases/tag/v1.2.0) | Accepted if the display service matches |
-| Any other build based on LineageOS, with Android 17 | [v1.3.0-rc1](https://github.com/juanmacasado/OnePlus-7-Wide-AMOLED-Gamut/releases/tag/v1.3.0-rc1) (prerelease) | Accepted if the display service matches. Reports are welcome |
+| Infinity-X 4.1, build of 2 November 2026 (Android 17) | [v1.2.0](https://github.com/juanmacasado/oneplus-7-wide-amoled-gamut/releases/tag/v1.2.0) | Tested on the phone |
+| Android 16 ROM based on LineageOS | [v1.2.0](https://github.com/juanmacasado/oneplus-7-wide-amoled-gamut/releases/tag/v1.2.0) | Accepted if the display service matches |
+| Any other build based on LineageOS, with Android 17 | [v1.3.0-rc1](https://github.com/juanmacasado/oneplus-7-wide-amoled-gamut/releases/tag/v1.3.0-rc1) (prerelease) | Accepted if the display service matches. Reports are welcome |
 
 On Android 17, v1.2.0 only accepts that one build. v1.3.0-rc1 looks at the display service itself instead of the name of the ROM. Its checks have been run on Infinity-X 4.3; a clean installation of it has not been tested yet.
 
@@ -49,7 +49,7 @@ The module also keeps working through ROM updates: a copy installed on Infinity-
 
 ## Installation
 
-1. Download the ZIP from [Releases](https://github.com/juanmacasado/OnePlus-7-Wide-AMOLED-Gamut/releases) and check it against its `.sha256` file.
+1. Download the ZIP from [Releases](https://github.com/juanmacasado/oneplus-7-wide-amoled-gamut/releases) and check it against its `.sha256` file.
 2. Install it from the manager of KernelSU or Magisk, with Android running. KernelSU also needs a metamodule that can mount files.
 3. Read the result. The installer saves a backup in `/data/adb/oneplus7-gamut-backups/`: copy it to a computer.
 4. Reboot, and choose the profile in **Settings → Display → LiveDisplay → Color profile**.

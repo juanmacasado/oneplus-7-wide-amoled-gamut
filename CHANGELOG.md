@@ -7,7 +7,7 @@
 * Records a device check on Infinity-X 4.3: the module stays active after the ROM update, and the read-only checks of 1.3.0-rc1 pass.
 * Uses the standard text of the GPL in `LICENSE`. The license does not change.
 * Fixes a host test that waited forever when it was run from a terminal.
-* Renames the repository, and the ZIP of the next release, to `OnePlus-7-Wide-AMOLED-Gamut`. Old links still work.
+* Renames the repository to `oneplus-7-wide-amoled-gamut`. The ZIP of the next release will start with `OnePlus-7-Wide-AMOLED-Gamut`. Old links still work.
 * No change to the module, its scripts or the bundled HAL.
 
 
